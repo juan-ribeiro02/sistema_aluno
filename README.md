@@ -15,14 +15,41 @@ Projeto para fins de aprendizado prático de node.js, docker e react, focado na 
 
 ## como executar o backend
 
-1. Abra o terminal e navegue ate a pasta do backend:
+Pode executar de duas formas: diretamente na sua máquina ou usando o docker
+
+### Opção 1: usando docker
+
+**Docker Desktop** tem que está aberto e rodando no seu computador.
+
+1. **Construir a imagem do conteiner** (só precisa fazer na primeira vez ou se mudar algo no código):
+    ```bash
+    cd backend
+    docker build -t sistema_aluno-backend .
+
+2. **Criar e ligar o container**:
+    ```bash
+    docker run -p 3333:3333 --name container-backend sistema_aluno-backend
+
+3. **Para ligar novamente nas próximas vezes**:
+    ```bash
+    docker start -a container-backend    
+
+4. **Para desligar o container**:
+    ```bash
+    docker stop container-backend 
+
+### Opção 1: usando docker
+
+1. **Abra o terminal e navegue ate a pasta do backend**:
     ```bash
     cd backend
 
-2. Instalar as dependencias:
+2. **Instalar as dependencias**:
+    ```bash
     npm install
 
-3. Executar o servidor em modo desenvolvimento(vai rodar em http://localhost:3333):
+3. **Executar o servidor em modo desenvolvimento(vai rodar em http://localhost:3333)**:
+    ```bash
     npm run dev
 
 ## rotas da API
@@ -51,3 +78,4 @@ Projeto para fins de aprendizado prático de node.js, docker e react, focado na 
         email: Obrigatório, formato de e-mail válido.
         idade: Obrigatório, número inteiro entre 16 e 100 anos.
         matrícula: Obrigatório, padrão xxxx-xxxxx.
+
