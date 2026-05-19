@@ -38,7 +38,7 @@ Pode executar de duas formas: diretamente na sua máquina ou usando o docker
     ```bash
     docker stop container-backend 
 
-### Opção 1: usando docker
+### Opção 2: usando a maquina
 
 1. **Abra o terminal e navegue ate a pasta do backend**:
     ```bash
