@@ -1,10 +1,11 @@
 import express from 'express';
 import cors from 'cors';
 import { criarAlunoSchema } from './validators/alunoValidator'; //importa o molde
+import { inicializarBanco } from './database';
 
 const app = express();
 
-app.use(cors());
+app.use(cors());//habilita a permissao para nao ter problemas de SOP
 app.use(express.json()); //habilita o reconhecimento de JSON no corpo das requisições
 
 //roda o teste
@@ -43,7 +44,11 @@ app.post('/alunos', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3333;
-// Adicionamos '0.0.0.0' para o Express abrir as portas para fora do container
-app.listen(Number(PORT), '0.0.0.0', () => {
-    console.log(`teste 1 Servidor rodando na porta ${PORT}`);
+
+//inicializa o banco de dados antes de abrir o server
+inicializarBanco().then(() => {
+    // Adicionamos '0.0.0.0' para o Express abrir as portas para fora do container
+    app.listen(Number(PORT), '0.0.0.0', () => {
+        console.log(`teste 1 Servidor rodando na porta ${PORT}`);
+    });
 });

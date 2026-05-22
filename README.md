@@ -54,7 +54,7 @@ Pode executar de duas formas: diretamente na sua máquina ou usando o docker
 
 ## rotas da API
 
-1. teste de funcionamento:
+### 1. teste de funcionamento:
     URL: /healthcheck
     metodo: GET
     Resposta de sucesso (200 OK):
@@ -63,7 +63,7 @@ Pode executar de duas formas: diretamente na sua máquina ou usando o docker
             "message": "Servidor rodando bem"
         }
 
-2. Incluir Aluno:
+### 2. Incluir Aluno:
     URL: /alunos
     metodo: POST
     Formato do corpo(JSON):
@@ -79,3 +79,29 @@ Pode executar de duas formas: diretamente na sua máquina ou usando o docker
         idade: Obrigatório, número inteiro entre 16 e 100 anos.
         matrícula: Obrigatório, padrão xxxx-xxxxx.
 
+## Documentação das últimas mudanças e soluções de problemas
+
+durante a fase de integração entre o Frondend (vite) e o Backend (Docker), foram indenficados e solucionados desafios de arquitetura de redes e segurança:
+
+### 1. Liberação de Segurança (CORS)
+* **Problema:** O navegador bloqueava as requisições enviadas do frontend ('localhost:5137') para o backend ('localhost:3333') devido à politica de mesma origem (*Same-Origin Policy*).
+* **Solução:** Instalação e configuração dos pacotes `cors` e `@types/cors` no Node.js, inserindo o middleware `app.use(cors())` antes das rotas para permitir o compartilhamento de recursos entre origens diferentes.
+
+### 2. Ajuste de Host no Ambiente Docker (`0.0.0.0`)
+* **Problema:** O servidor Express estava configurado para rodar apenas localmente dentro do container. Isso impedia que a porta mapeada (`3333:3333`) fizesse a ponte corretamente com o sistema operacional hospedeiro (Windows/WSL2), gerando o erro `net::ERR_SOCKET_NOT_CONNECTED`.
+* **Solução:** Alteração do método de escuta do Express no arquivo `server.ts` para aceitar conexões vindas de qualquer IP externo ao container:
+  ```typescript
+  app.listen(Number(PORT), '0.0.0.0', () => { ... });
+
+### 3. Sincronização do Fluxo de Dados (Controle de Estado)
+
+* **Problema:** Desalinhamento entre a estrutura do JSON que o Frontend lia no tratamento de erros (resultado.message) e o formato real enviado pelas validações do Zod no Backend (resultado.erro e resultado.detalhes).
+* **Solução:** Correção na tipagem do cabeçalho da requisição para application/json e refatoração da função lidarComEnvio no React para ler as propriedades corretas do payload de erro retornado pela API.
+
+### Integração com Bancos de Dados (MySQL via Docker Compose)
+
+O projeto foi evoluido de um backend isolado para uma arquitetura multi-container utilizando **Docker Compose**.
+
+* **Orquestração de Containers:** Criação do arquivo `docker-compose.yml` para gerenciar as imagens do Node.js (Backend) e MySQL 8.0 (Banco de Dados), centralizando portas, volumes de persistência e redes.
+* **Segurança e Injeção de Variáveis:** Configuração do `process.env` no Node.js para ler dados sensíveis (usuário, senha e host do banco) injetados dinamicamente pelo ambiente do Docker, mantendo o código limpo de credenciais estáticas.
+* **Configuração de Ambiente de Desenvolvimento:** Correção de escopo de tipagem global no VS Code com a criação e ajuste do `tsconfig.json` e instalação dos tipos do Node (`@types/node`), sanando erros de compilação em tempo de desenvolvimento.

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # Servidor de Banco de Dados
+  database:
+    image: mysql:8.0
+    container_name: container-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: sistema_alunos
+      MYSQL_USER: juan_user
+      MYSQL_PASSWORD: juan_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # Servidor Backend (Seu app Node.js)
+  backend:
+    build: ./backend
+    container_name: container-backend-compose
+    restart: always
+    ports:
+      - "3333:3333"
+    environment:
+      PORT: 3333
+      DB_HOST: database
+      DB_USER: juan_user
+      DB_PASSWORD: juan_password
+      DB_NAME: sistema_alunos
+    depends_on:
+      - database
+
+volumes:
+  mysql_data:
