@@ -105,3 +105,11 @@ O projeto foi evoluido de um backend isolado para uma arquitetura multi-containe
 * **Orquestração de Containers:** Criação do arquivo `docker-compose.yml` para gerenciar as imagens do Node.js (Backend) e MySQL 8.0 (Banco de Dados), centralizando portas, volumes de persistência e redes.
 * **Segurança e Injeção de Variáveis:** Configuração do `process.env` no Node.js para ler dados sensíveis (usuário, senha e host do banco) injetados dinamicamente pelo ambiente do Docker, mantendo o código limpo de credenciais estáticas.
 * **Configuração de Ambiente de Desenvolvimento:** Correção de escopo de tipagem global no VS Code com a criação e ajuste do `tsconfig.json` e instalação dos tipos do Node (`@types/node`), sanando erros de compilação em tempo de desenvolvimento.
+
+### Persistência de Dados e Resolução de Conflitos de Porta
+
+O fluxo de dados foi integrado, permitindo que as informações enviadas através do frontend atravessem a API e sejam gravadas permanentemente no banco de dados.
+
+* **Query Parametrizada:** A rota `POST /alunos` foi refatorada para uma função assíncrona (`async/await`), utilizando placeholders (`?`) na execução do comando `INSERT INTO`. Isso garante a segurança da aplicação contra ataques de **SQL Injection**.
+* **Tratamento de Duplicidade:** Implementação de um bloco `try/catch/finally` específico para capturar o código de erro `ER_DUP_ENTRY` do MySQL. Caso o usuário tente cadastrar um e-mail ou matrícula já existentes, a API intercepta a falha e retorna o status `400 (Bad Request)` com uma mensagem amigável.
+* **Gerenciamento de Conexões:** Uso do método `conexao.release()` dentro do bloco `finally` para garantir que toda conexão aberta seja devolvida à piscina (*pool*), prevenindo vazamento de memória (*connection leaks*).

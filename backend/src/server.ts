@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { criarAlunoSchema } from './validators/alunoValidator'; //importa o molde
-import { inicializarBanco } from './database';
+import pool, { inicializarBanco } from './database';
 
 const app = express();
 
@@ -14,7 +14,7 @@ app.get('/healthcheck', (req, res) => {
 });
 
 //rota: incluir aluno
-app.post('/alunos', (req, res) => {
+app.post('/alunos', async (req, res) => {
     try{
         const validacao = criarAlunoSchema.safeParse(req.body);
 
@@ -27,19 +27,45 @@ app.post('/alunos', (req, res) => {
             return;
         }
 
-        //quando passa pega os dados limpos
-        const novoAluno = validacao.data;
+        //pega os dados cadastrados 
+        const {nome, email, idade, matricula} = validacao.data;
 
-        //nao tem BG por enquanto entao vai simular que salva
-        res.status(201).json({
-            mensagem: "Aluno incluído com sucesso!",
-            aluno: {
-                id: Math.floor(Math.random() * 1000), //simula um id gerado pelo banco?
-                ...novoAluno
+        //pega a conexao com o banco de dados
+        const conexao = await pool.getConnection();
+
+        try{
+            //executa o sql usando queries parametrizados (?) contra SQL INJECTION
+            await conexao.query(
+                'INSERT INTO alunos (nome, email, idade, matricula) VALUES (?, ?, ?, ?);',
+                [nome, email, idade, matricula]
+            );
+
+            //fala para o react que deu bom
+            res.status(201).json({
+                mensagem: "Aluno cadastrado com sucesso no MySQL!",
+                aluno: {nome, email, idade, matricula}
+            });
+
+        } catch (erroBanco: any) {
+            //tratamento de erros para dados duplicados (email ou matricula)
+            if(erroBanco.code == 'ER_DUP_ENTRY'){
+                res.status(400).json({
+                    erro: "Conflito de dados",
+                    detalhes: "O email ou a matricula informada já estão cadastrados."
+                });
+                return;
             }
-        });
+            //se for outro erro joga para o catch original
+            throw erroBanco;
+        } finally {
+            //libera a conexao (NAO ESWUECE )
+            conexao.release();
+        }
+
     } catch (error) {
-        res.status(500).json({ erro: "Erro interno no servidor" });
+        //trata erros no servidor
+        console.error("Erro interno no servidor:", error);
+        res.status(500).json({ erro: "Erro interno no servidor ao salvar o aluno." });
     }
 });
 
