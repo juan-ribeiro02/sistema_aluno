@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { criarAlunoSchema } from './validators/alunoValidator'; //importa o molde
 import pool, { inicializarBanco } from './database';
+import { error } from 'node:console';
 
 const app = express();
 
@@ -66,6 +67,28 @@ app.post('/alunos', async (req, res) => {
         //trata erros no servidor
         console.error("Erro interno no servidor:", error);
         res.status(500).json({ erro: "Erro interno no servidor ao salvar o aluno." });
+    }
+});
+
+app.get('/alunos', async (req, res) => {
+    try{
+        //pega uma conexao
+        const conexao = await pool.getConnection();
+
+        try{
+            //faz os comandos sql e joga nesse array
+            const [linhas] = await conexao.query(
+                'select id, nome, idade, matricula, criado_em from alunos order by criado_em desc'
+            );
+
+            //devolve a lista para quem chamou a API
+            res.status(200).json(linhas);
+        } finally {
+            conexao.release(); //libera conexao
+        }
+    } catch (error) {
+        console.error("Erro ao buscar alunos:", error);
+        res.status(500).json({erro: "Erro interno ao listar os alunos."});
     }
 });
 
